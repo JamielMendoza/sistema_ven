@@ -12,8 +12,6 @@ use CodeIgniter\Router\RouteCollection;
 $routes->get('/', 'AuthController::login');
 $routes->get('login', 'AuthController::login');
 $routes->post('login', 'AuthController::doLogin');
-
-// Esta es la ruta clave para que funcione tu botón de "Salir"
 $routes->get('logout', 'AuthController::logout'); 
 
 
@@ -27,9 +25,10 @@ $routes->get('dashboard', 'DashboardController::index');
 // VENTAS
 // --------------------------------------------------------------------
 $routes->group('ventas', function($routes) {
-    $routes->get('/', 'VentasController::index');           // Pantalla POS o Principal
-    $routes->get('listado', 'VentasController::listado');   // Historial
-    $routes->post('guardar', 'VentasController::guardar');  // Guardar Venta
+    $routes->get('/', 'VentasController::index');           // Redirige al listado
+    $routes->get('listado', 'VentasController::listado');   // Tabla de historial
+    $routes->get('crear', 'VentasController::crear');       // Formulario de nueva venta
+    $routes->post('guardar', 'VentasController::guardar');  // Procesar guardado
     $routes->get('detalle/(:num)', 'VentasController::detalle/$1'); // Ver detalle
 });
 
@@ -53,7 +52,7 @@ $routes->group('clientes', function($routes) {
 $routes->group('productos', function($routes) {
     $routes->get('/', 'ProductosController::index');
     $routes->get('crear', 'ProductosController::crear');
-    $routes->post('guardar', 'ProductosController::guardar');
+    $routes->post('guardar', 'ProductosController::guardar'); // Esta línea ahora conecta con el método guardar()
     $routes->get('editar/(:num)', 'ProductosController::editar/$1');
     $routes->post('actualizar/(:num)', 'ProductosController::actualizar/$1');
     $routes->get('eliminar/(:num)', 'ProductosController::eliminar/$1');

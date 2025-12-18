@@ -1,119 +1,69 @@
-<?php namespace App\Controllers;
-
-use App\Models\ClienteModel;
-use App\Models\ProductoModel;
-use App\Models\VentaModel;
-use App\Models\DetalleVentaModel;
+<?php 
+namespace App\Controllers;
+use App\Models\{ClienteModel, ProductoModel, VentaModel, DetalleVentaModel};
 
 class VentasController extends BaseController
 {
-    public function index()
-    {
-        if (!session('isLoggedIn')) {
-            return redirect()->to(site_url('login'));
-        }
+    public function index() { return $this->listado(); }
 
-        $clienteModel = new ClienteModel();
-        $productoModel = new ProductoModel();
-
-        return view('ventas/form', [
-            'clientes' => $clienteModel->findAll(),
-            'productos' => $productoModel->findAll(),
-        ]);
-    }
-
-    public function guardar()
-    {
-        $cliente_id = $this->request->getPost('cliente_id');
-        $productos  = $this->request->getPost('producto_id');
-        $cantidades = $this->request->getPost('cantidad');
-
-        $ventaModel = new VentaModel();
-        $detalleModel = new DetalleVentaModel();
-        $productoModel = new ProductoModel();
-
-        $total = 0;
-
-        // Crear venta
-        $venta_id = $ventaModel->insert([
-            'cliente_id' => $cliente_id,
-            'total' => 0
-        ]);
-
-        // Guardar detalle y actualizar stock
-        foreach ($productos as $i => $producto_id) {
-            $producto = $productoModel->find($producto_id);
-            $cantidad = $cantidades[$i];
-            if ($cantidad > 0) {
-                $subtotal = $producto['precio'] * $cantidad;
-                $total += $subtotal;
-
-                $detalleModel->insert([
-                    'venta_id' => $venta_id,
-                    'producto_id' => $producto_id,
-                    'cantidad' => $cantidad,
-                    'subtotal' => $subtotal
-                ]);
-
-                // Actualizar stock
-                $productoModel->update($producto_id, [
-                    'stock' => $producto['stock'] - $cantidad
-                ]);
-            }
-        }
-
-        // Actualizar total de la venta
-        $ventaModel->update($venta_id, ['total' => $total]);
-
-        return redirect()->to(site_url('ventas'))->with('success', 'Venta registrada correctamente');
-    }
-
-    public function listado()
-    {
-        if (!session('isLoggedIn')) {
-            return redirect()->to(site_url('login'));
-        }
-
+    public function listado() {
+        if (!session('isLoggedIn')) return redirect()->to(site_url('login'));
         $ventaModel = new VentaModel();
         $clienteModel = new ClienteModel();
-
-        $ventas = $ventaModel->findAll();
-
-        // Adjuntar nombre del cliente a cada venta
-        foreach ($ventas as &$venta) {
-            $cliente = $clienteModel->find($venta['cliente_id']);
-            $venta['cliente_nombre'] = $cliente ? $cliente['nombre'] : 'Sin cliente';
+        $ventas = $ventaModel->orderBy('id', 'DESC')->findAll();
+        foreach ($ventas as &$v) {
+            $c = $clienteModel->find($v['cliente_id']);
+            $v['cliente_nombre'] = $c ? $c['nombre'] : 'Sin cliente';
         }
-
         return view('ventas/listado', ['ventas' => $ventas]);
     }
 
-    // NUEVO MÉTODO
-    public function detalle($id)
-    {
-        if (!session('isLoggedIn')) {
-            return redirect()->to(site_url('login'));
-        }
+    public function crear() {
+        $cm = new ClienteModel();
+        $pm = new ProductoModel();
+        return view('ventas/form', ['clientes' => $cm->findAll(), 'productos' => $pm->findAll()]);
+    }
 
-        $ventaModel = new VentaModel();
-        $detalleModel = new DetalleVentaModel();
-        $productoModel = new ProductoModel();
-        $clienteModel = new ClienteModel();
+    public function detalle($id) {
+        $vm = new VentaModel();
+        $dm = new DetalleVentaModel();
+        $pm = new ProductoModel();
+        $cm = new ClienteModel();
 
-        $venta = $ventaModel->find($id);
-        $cliente = $clienteModel->find($venta['cliente_id']);
-        $detalles = $detalleModel->where('venta_id', $id)->findAll();
+        $venta = $vm->find($id);
+        $cliente = $cm->find($venta['cliente_id']);
+        $detalles = $dm->where('venta_id', $id)->findAll();
 
-        // Adjuntar nombre de producto a cada detalle
         foreach ($detalles as &$d) {
-            $producto = $productoModel->find($d['producto_id']);
-            $d['producto_nombre'] = $producto ? $producto['nombre'] : 'Sin producto';
+            $p = $pm->find($d['producto_id']);
+            $d['producto_nombre'] = $p ? $p['nombre'] : 'Eliminado';
         }
 
-        return view('ventas/detalle', [
-            'venta'    => $venta,
-            'cliente'  => $cliente,
-            'detalles' => $detalles
-        ]);
+        return view('ventas/detalle', ['venta' => $venta, 'cliente' => $cliente, 'detalles' => $detalles]);
+    }
+
+    public function guardar() {
+        $c_id = $this->request->getPost('cliente_id');
+        $p_ids = $this->request->getPost('producto_id');
+        $cants = $this->request->getPost('cantidad');
+
+        $vm = new VentaModel();
+        $dm = new DetalleVentaModel();
+        $pm = new ProductoModel();
+        $total = 0;
+
+        $v_id = $vm->insert(['cliente_id' => $c_id, 'total' => 0, 'fecha' => date('Y-m-d H:i:s')]);
+
+        foreach ($p_ids as $i => $id) {
+            if ($cants[$i] > 0) {
+                $p = $pm->find($id);
+                $sub = $p['precio'] * $cants[$i];
+                $total += $sub;
+                $dm->insert(['venta_id' => $v_id, 'producto_id' => $id, 'cantidad' => $cants[$i], 'subtotal' => $sub]);
+                $pm->update($id, ['stock' => $p['stock'] - $cants[$i]]);
+            }
+        }
+        $vm->update($v_id, ['total' => $total]);
+        return redirect()->to(site_url('ventas/listado'))->with('success', '¡Venta #'.str_pad($v_id,6,'0',0).' registrada!');
     }
 }

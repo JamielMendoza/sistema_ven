@@ -5,16 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistema Ventas</title>
 
-    <!-- Bootstrap -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Google Font -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- DataTables -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
 
     <style>
@@ -106,7 +102,7 @@
             min-height: 100vh;
         }
 
-        /* ===== TOPBAR (ESTILO DEL SEGUNDO CÓDIGO) ===== */
+        /* ===== TOPBAR ===== */
         .navbar-top {
             height: 70px;
             background: linear-gradient(90deg, #004e92 0%, #000428 100%);
@@ -125,22 +121,48 @@
 
 <div class="wrapper">
 
-    <!-- SIDEBAR -->
     <nav id="sidebar">
         <div class="sidebar-header d-flex align-items-center">
             <i class="fa-solid fa-store fa-2x me-2"></i>
             <h4 class="fw-bold m-0">Mi Sistema</h4>
         </div>
 
-        <?php $uri = service('uri'); $seg = $uri->getSegment(1); ?>
+        <?php 
+            $uri = service('uri'); 
+            $seg = $uri->getSegment(1); 
+        ?>
 
         <ul class="list-unstyled components">
-            <li><a href="<?= site_url('dashboard') ?>" class="<?= ($seg=='dashboard')?'active':'' ?>"><i class="fa-solid fa-house"></i> Inicio</a></li>
-            <li><a href="<?= site_url('usuarios') ?>" class="<?= ($seg=='usuarios')?'active':'' ?>"><i class="fa-solid fa-users"></i> Usuarios</a></li>
-            <li><a href="<?= site_url('clientes') ?>" class="<?= ($seg=='clientes')?'active':'' ?>"><i class="fa-solid fa-address-book"></i> Clientes</a></li>
-            <li><a href="<?= site_url('productos') ?>" class <?= ($seg=='productos')?'active':'' ?>><i class="fa-solid fa-box-open"></i> Productos</a></li>
-            <li><a href="<?= site_url('ventas') ?>" class="<?= ($seg=='ventas')?'active':'' ?>"><i class="fa-solid fa-cart-shopping"></i> Ventas</a></li>
-            <li><a href="<?= site_url('reportes') ?>" class="<?= ($seg=='reportes')?'active':'' ?>"><i class="fa-solid fa-chart-pie"></i> Reportes</a></li>
+            <li>
+                <a href="<?= site_url('dashboard') ?>" class="<?= ($seg=='dashboard')?'active':'' ?>">
+                    <i class="fa-solid fa-house"></i> Inicio
+                </a>
+            </li>
+            <li>
+                <a href="<?= site_url('usuarios') ?>" class="<?= ($seg=='usuarios')?'active':'' ?>">
+                    <i class="fa-solid fa-users"></i> Usuarios
+                </a>
+            </li>
+            <li>
+                <a href="<?= site_url('clientes') ?>" class="<?= ($seg=='clientes')?'active':'' ?>">
+                    <i class="fa-solid fa-address-book"></i> Clientes
+                </a>
+            </li>
+            <li>
+                <a href="<?= site_url('productos') ?>" class="<?= ($seg=='productos')?'active':'' ?>">
+                    <i class="fa-solid fa-box-open"></i> Productos
+                </a>
+            </li>
+            <li>
+                <a href="<?= site_url('ventas/listado') ?>" class="<?= ($seg=='ventas')?'active':'' ?>">
+                    <i class="fa-solid fa-cart-shopping"></i> Ventas
+                </a>
+            </li>
+            <li>
+                <a href="<?= site_url('reportes') ?>" class="<?= ($seg=='reportes')?'active':'' ?>">
+                    <i class="fa-solid fa-chart-pie"></i> Reportes
+                </a>
+            </li>
         </ul>
 
         <div class="logout-container">
@@ -150,10 +172,8 @@
         </div>
     </nav>
 
-    <!-- CONTENT -->
     <div id="content">
 
-        <!-- TOPBAR -->
         <nav class="navbar navbar-dark navbar-top">
             <button id="sidebarCollapse" class="btn btn-outline-light d-lg-none">
                 <i class="fa-solid fa-bars"></i>
@@ -171,21 +191,36 @@
         </nav>
 
         <div class="p-4">
+            <?php if (session()->getFlashdata('success')): ?>
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fa-solid fa-check-circle me-2"></i> <?= session()->getFlashdata('success') ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php endif; ?>
+
+            <?php if (session()->getFlashdata('error')): ?>
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fa-solid fa-exclamation-triangle me-2"></i> <?= session()->getFlashdata('error') ?>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php endif; ?>
+
             <?= $this->renderSection('contenido') ?>
         </div>
 
     </div>
 </div>
 
-<!-- SCRIPTS -->
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
 
 <script>
-    $('#sidebarCollapse').on('click', function () {
-        $('#sidebar').toggleClass('active');
+    $(document).ready(function() {
+        $('#sidebarCollapse').on('click', function () {
+            $('#sidebar').toggleClass('active');
+        });
     });
 </script>
 

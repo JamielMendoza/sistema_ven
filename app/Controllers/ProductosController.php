@@ -27,8 +27,8 @@ class ProductosController extends BaseController
         return view('productos/crear');
     }
 
-    // ===================== STORE / GUARDAR =====================
-    public function store()
+    // ===================== GUARDAR (Cambiado de store a guardar) =====================
+    public function guardar()
     {
         $model = new ProductoModel();
 
@@ -38,12 +38,14 @@ class ProductosController extends BaseController
             'stock'  => $this->request->getPost('stock'),
         ];
 
-        // ✅ Manejo de imagen (guarda la ruta)
+        // Manejo de imagen
         $imagen = $this->request->getFile('imagen');
         if ($imagen && $imagen->isValid() && !$imagen->hasMoved()) {
             $nuevoNombre = $imagen->getRandomName();
-            $imagen->move(FCPATH . 'uploads', $nuevoNombre);
-            $data['imagen'] = 'uploads/' . $nuevoNombre;
+            // Se mueve a public/uploads/productos
+            $imagen->move(FCPATH . 'uploads/productos', $nuevoNombre);
+            
+            $data['imagen'] = $nuevoNombre;
         }
 
         $model->insert($data);
@@ -74,12 +76,11 @@ class ProductosController extends BaseController
             'stock'  => $this->request->getPost('stock'),
         ];
 
-        // ✅ Actualizar imagen si se envía una nueva
         $imagen = $this->request->getFile('imagen');
         if ($imagen && $imagen->isValid() && !$imagen->hasMoved()) {
             $nuevoNombre = $imagen->getRandomName();
-            $imagen->move(FCPATH . 'uploads', $nuevoNombre);
-            $data['imagen'] = 'uploads/' . $nuevoNombre;
+            $imagen->move(FCPATH . 'uploads/productos', $nuevoNombre);
+            $data['imagen'] = $nuevoNombre;
         }
 
         $model->update($id, $data);
